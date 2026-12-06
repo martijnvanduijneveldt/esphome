@@ -11,6 +11,8 @@ sensor:
         gating_max_duration_minutes: 180
         std_initial: 50
         gain_factor: 230
+    voc_raw:
+      name: VOC Raw
     nox_index:
       name: NOx Index
       algorithm_tuning:

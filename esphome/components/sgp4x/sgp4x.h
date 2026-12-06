@@ -71,6 +71,7 @@ class SGP4xComponent final : public PollingComponent,
   void dump_config() override;
   void set_store_baseline(bool store_baseline) { store_baseline_ = store_baseline; }
   SUB_SENSOR(voc)
+  SUB_SENSOR(voc_raw)
   SUB_SENSOR(nox)
   void set_voc_algorithm_tuning(uint16_t index_offset, uint16_t learning_time_offset_hours,
                                 uint16_t learning_time_gain_hours, uint16_t gating_max_duration_minutes,
@@ -94,7 +95,7 @@ class SGP4xComponent final : public PollingComponent,
 
   void update_gas_indices_();
   void measure_raw_();
-  uint16_t voc_sraw_;
+  uint16_t voc_sraw_{UINT16_MAX};
   uint16_t nox_sraw_;
 
   SgpType sgp_type_{SGP40};

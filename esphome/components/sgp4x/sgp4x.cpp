@@ -211,7 +211,7 @@ void SGP4xComponent::measure_raw_() {
     if (!this->read_data(raw_data, response_words)) {
       ESP_LOGD(TAG, "read error (%d)", this->last_error_);
       this->status_set_warning(LOG_STR("measurement read failed"));
-      this->voc_index_ = this->nox_index_ = UINT16_MAX;
+      this->voc_index_ = this->nox_index_ = this->voc_sraw_ = UINT16_MAX;
       return;
     }
     this->voc_sraw_ = raw_data[0];
@@ -237,6 +237,10 @@ void SGP4xComponent::update() {
   if (this->voc_sensor_ != nullptr) {
     if (this->voc_index_ != UINT16_MAX)
       this->voc_sensor_->publish_state(this->voc_index_);
+  }
+  if (this->voc_raw_sensor_ != nullptr) {
+    if (this->voc_sraw_ != UINT16_MAX)
+      this->voc_raw_sensor_->publish_state(this->voc_sraw_);
   }
   if (this->nox_sensor_ != nullptr) {
     if (this->nox_index_ != UINT16_MAX)
@@ -267,6 +271,7 @@ void SGP4xComponent::dump_config() {
     ESP_LOGCONFIG(TAG, "    No source configured");
   }
   LOG_SENSOR("  ", "VOC", this->voc_sensor_);
+  LOG_SENSOR("  ", "VOC_RAW", this->voc_raw_sensor_);
   LOG_SENSOR("  ", "NOx", this->nox_sensor_);
 }
 

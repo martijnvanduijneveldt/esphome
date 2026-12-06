@@ -36,11 +36,17 @@ SGP4xComponent = sgp4x_ns.class_(
     sensirion_common.SensirionI2CDevice,
 )
 
+CONF_VOC_RAW = "voc_raw"
+
 
 def validate_sensors(config: ConfigType) -> ConfigType:
-    if CONF_VOC_INDEX not in config and CONF_NOX_INDEX not in config:
+    if (
+        CONF_VOC_INDEX not in config
+        and CONF_NOX_INDEX not in config
+        and CONF_VOC_RAW not in config
+    ):
         raise cv.Invalid(
-            f"At least one sensor is required. Define {CONF_VOC_INDEX} and/or {CONF_NOX_INDEX}"
+            f"At least one sensor is required. Define {CONF_VOC_INDEX}, {CONF_NOX_INDEX} and/or {CONF_VOC_RAW}"
         )
     return config
 
@@ -78,6 +84,11 @@ CONFIG_SCHEMA = cv.All(
                 accuracy_decimals=0,
                 state_class=STATE_CLASS_MEASUREMENT,
             ).extend(VOC_SENSOR),
+            cv.Optional(CONF_VOC_RAW): sensor.sensor_schema(
+                icon=ICON_RADIATOR,
+                accuracy_decimals=0,
+                state_class=STATE_CLASS_MEASUREMENT,
+            ),
             cv.Optional(CONF_NOX_INDEX): sensor.sensor_schema(
                 icon=ICON_RADIATOR,
                 accuracy_decimals=0,
@@ -127,6 +138,10 @@ async def to_code(config: ConfigType) -> None:
                     cfg[CONF_GAIN_FACTOR],
                 )
             )
+
+    if (voc_raw := config.get(CONF_VOC_RAW)) is not None:
+        sens = await sensor.new_sensor(voc_raw)
+        cg.add(var.set_voc_raw_sensor(sens))
 
     if CONF_NOX_INDEX in config:
         sens = await sensor.new_sensor(config[CONF_NOX_INDEX])
